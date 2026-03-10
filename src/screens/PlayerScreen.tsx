@@ -26,6 +26,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
 import { VideoItem, formatCount } from '../types';
 import { RootStackParamList } from '../navigation/RootNavigator';
 
@@ -146,8 +147,30 @@ const VideoSlide = React.memo(
           </View>
         </Animated.View>
 
-        {/* 하단 그라데이션 */}
-        <View style={slide.gradientBottom} pointerEvents="none" />
+        {/* ✅ 상단 그라데이션 — 버튼 영역 가독성 */}
+        <LinearGradient
+          colors={[
+            'rgba(0,0,0,0.6)',
+            'rgba(0,0,0,0.2)',
+            'transparent',
+          ]}
+          locations={[0, 0.5, 1]}
+          style={slide.gradientTop}
+          pointerEvents="none"
+        />
+
+        {/* ✅ 하단 그라데이션 — 메타 정보 가독성 */}
+        <LinearGradient
+          colors={[
+            'transparent',
+            'rgba(0,0,0,0.2)',
+            'rgba(0,0,0,0.65)',
+            'rgba(0,0,0,0.88)',
+          ]}
+          locations={[0, 0.3, 0.7, 1]}
+          style={slide.gradientBottom}
+          pointerEvents="none"
+        />
 
         {/* 상단 바 */}
         <View style={[slide.topBar, { paddingTop: topPad }]}>
@@ -189,11 +212,6 @@ const VideoSlide = React.memo(
           <View style={slide.sideBtn}>
             <Ionicons name="eye-outline" size={32} color="#fff" />
             <Text style={slide.sideBtnLabel}>{formatCount(item.views)}</Text>
-          </View>
-
-          <View style={slide.sideBtn}>
-            <Ionicons name="chatbubble-outline" size={30} color="#fff" />
-            <Text style={slide.sideBtnLabel}>댓글</Text>
           </View>
         </View>
 
@@ -318,13 +336,21 @@ const slide = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // ✅ 상단 그라데이션 — 상단 40% 영역
+  gradientTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: SCREEN_H * 0.4,
+  },
+  // ✅ 하단 그라데이션 — 하단 55% 영역
   gradientBottom: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    height: SCREEN_H * 0.42,
-    backgroundColor: 'rgba(0,0,0,0.01)',
+    height: SCREEN_H * 0.55,
   },
   topBar: {
     position: 'absolute',
@@ -337,7 +363,6 @@ const slide = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 12,
     zIndex: 20,
-    backgroundColor: 'rgba(0,0,0,0.25)',
   },
   topTitle: {
     flex: 1,
@@ -390,17 +415,11 @@ const slide = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     marginBottom: 4,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
   metaTitle: {
     color: 'rgba(255,255,255,0.92)',
     fontSize: 13,
     lineHeight: 18,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
 });
 
