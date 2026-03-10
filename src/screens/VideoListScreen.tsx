@@ -10,26 +10,25 @@ import {
   Image,
   ActivityIndicator,
   Dimensions,
-  Platform,
   StatusBar,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { VideoItem, fetchVideos, formatDuration, formatCount } from '../types';
+import LinearGradient from 'react-native-linear-gradient';
+import { VideoItem, fetchVideos, formatDuration } from '../types';
 import { RootStackParamList } from '../navigation/RootNavigator';
 
 const { width: SCREEN_W } = Dimensions.get('window');
-const SIDE_PADDING = 16;
-const COLUMN_GAP = 10;
+const SIDE_PADDING = 12;
+const COLUMN_GAP = 8;
 const CARD_W = (SCREEN_W - SIDE_PADDING * 2 - COLUMN_GAP) / 2;
-const CARD_H = CARD_W * 1.6;
+const CARD_H = CARD_W * 1.65;
 const PAGE_SIZE = 10;
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'VideoList'>;
 };
 
-// ── 카드 컴포넌트 ─────────────────────────────────────────────────────────────
 const VideoCard = React.memo(
   ({
     item,
@@ -39,46 +38,48 @@ const VideoCard = React.memo(
     onPress: (item: VideoItem) => void;
   }) => (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.88}
       style={styles.card}
       onPress={() => onPress(item)}
     >
-      <View style={styles.thumbWrapper}>
-        <Image
-          source={{ uri: item.thumbnail }}
-          style={styles.thumb}
-          resizeMode="cover"
-        />
-        {/* 영상 길이 배지 */}
-        <View style={styles.durationBadge}>
-          <Text style={styles.durationText}>{formatDuration(item.duration)}</Text>
-        </View>
-        {/* 재생 버튼 오버레이 */}
-        <View style={styles.playOverlay} pointerEvents="none">
-          <View style={styles.playCircle}>
-            <Text style={styles.playIcon}>▶</Text>
-          </View>
-        </View>
+      {/* 썸네일 */}
+      <Image
+        source={{ uri: item.thumbnail }}
+        style={styles.thumb}
+        resizeMode="cover"
+      />
+
+      {/* ✅ 자연스러운 그라데이션 오버레이 */}
+      <LinearGradient
+        colors={[
+          'transparent',
+          'rgba(0,0,0,0.15)',
+          'rgba(0,0,0,0.55)',
+          'rgba(0,0,0,0.82)',
+        ]}
+        locations={[0, 0.4, 0.72, 1]}
+        style={styles.overlay}
+        pointerEvents="none"
+      />
+
+      {/* 영상 길이 — 우측 상단 */}
+      <View style={styles.durationBadge}>
+        <Text style={styles.durationText}>{formatDuration(item.duration)}</Text>
       </View>
 
-      <View style={styles.meta}>
-        <Text style={styles.cardTitle} numberOfLines={2}>
+      {/* 제목 + 작성자 — 하단 */}
+      <View style={styles.infoBox}>
+        <Text style={styles.infoTitle} numberOfLines={1}>
           {item.title}
         </Text>
-        <Text style={styles.cardAuthor} numberOfLines={1}>
+        <Text style={styles.infoAuthor} numberOfLines={1}>
           {item.author}
         </Text>
-        <View style={styles.statsRow}>
-          <Text style={styles.statText}>♥ {formatCount(item.likes)}</Text>
-          <Text style={styles.statDot}> · </Text>
-          <Text style={styles.statText}>👁 {formatCount(item.views)}</Text>
-        </View>
       </View>
     </TouchableOpacity>
   ),
 );
 
-// ── 메인 화면 ─────────────────────────────────────────────────────────────────
 export default function VideoListScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -144,22 +145,19 @@ export default function VideoListScreen({ navigation }: Props) {
       {initialLoading ? (
         <ActivityIndicator size="large" color="#0064FF" />
       ) : (
-        <Text style={styles.emptyText}>영상이 없어요 😢</Text>
+        <Text style={styles.emptyText}>영상이 없어요</Text>
       )}
     </View>
   );
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FAFAFA" />
+      <StatusBar barStyle="light-content" backgroundColor="#111" />
 
-      {/* 헤더 */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>toss shorts</Text>
-        <Text style={styles.headerSub}>최신 영상</Text>
+        <Text style={styles.headerTitle}>영상 리스트</Text>
       </View>
 
-      {/* 2열 그리드 */}
       <FlatList<VideoItem>
         data={videos}
         keyExtractor={item => item.id}
@@ -187,30 +185,22 @@ export default function VideoListScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: '#ffffff',
   },
   header: {
     paddingHorizontal: SIDE_PADDING,
     paddingTop: 10,
-    paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E5E5E5',
-    backgroundColor: '#FAFAFA',
+    paddingBottom: 12,
   },
   headerTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: '#0064FF',
     letterSpacing: -0.5,
   },
-  headerSub: {
-    fontSize: 12,
-    color: '#999',
-    marginTop: 2,
-  },
   listContent: {
     paddingHorizontal: SIDE_PADDING,
-    paddingTop: 14,
+    paddingTop: 4,
   },
   row: {
     justifyContent: 'space-between',
@@ -218,33 +208,31 @@ const styles = StyleSheet.create({
   },
   card: {
     width: CARD_W,
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.07,
-        shadowRadius: 6,
-      },
-      android: { elevation: 3 },
-    }),
-  },
-  thumbWrapper: {
-    width: CARD_W,
     height: CARD_H,
-    backgroundColor: '#DDD',
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#222',
   },
   thumb: {
-    width: '100%',
-    height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: CARD_W,
+    height: CARD_H,
+  },
+  // ✅ LinearGradient 스타일 — 하단 65% 영역에 자연스럽게 페이드
+  overlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '65%',
   },
   durationBadge: {
     position: 'absolute',
-    bottom: 7,
-    right: 7,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.55)',
     borderRadius: 4,
     paddingHorizontal: 5,
     paddingVertical: 2,
@@ -254,52 +242,26 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
   },
-  playOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.1)',
+  infoBox: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 9,
+    paddingBottom: 10,
+    paddingTop: 6,
+    gap: 2,
   },
-  playCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  playIcon: {
-    fontSize: 18,
-    color: 'rgba(255,255,255,0.9)',
-    marginLeft: 3,
-  },
-  meta: {
-    padding: 9,
-    gap: 3,
-  },
-  cardTitle: {
-    fontSize: 13,
+  infoTitle: {
+    color: '#fff',
+    fontSize: 12,
     fontWeight: '700',
-    color: '#1A1A1A',
-    lineHeight: 17,
+    lineHeight: 16,
   },
-  cardAuthor: {
-    fontSize: 11,
-    color: '#0064FF',
-    fontWeight: '600',
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  statText: {
+  infoAuthor: {
+    color: 'rgba(255,255,255,0.72)',
     fontSize: 10,
-    color: '#AAA',
-  },
-  statDot: {
-    fontSize: 10,
-    color: '#CCC',
+    fontWeight: '500',
   },
   footer: {
     flexDirection: 'row',
@@ -310,7 +272,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#999',
+    color: '#666',
   },
   emptyContainer: {
     height: 400,
@@ -319,6 +281,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 15,
-    color: '#BBB',
+    color: '#555',
   },
 });

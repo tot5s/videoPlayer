@@ -24,6 +24,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { VideoItem, formatCount } from '../types';
 import { RootStackParamList } from '../navigation/RootNavigator';
 
@@ -34,7 +36,6 @@ type Props = {
   route: RouteProp<RootStackParamList, 'Player'>;
 };
 
-// ── 단일 슬라이드 ─────────────────────────────────────────────────────────────
 interface SlideProps {
   item: VideoItem;
   isActive: boolean;
@@ -56,7 +57,6 @@ const VideoSlide = React.memo(
     const iconOpacity = useRef(new Animated.Value(0)).current;
     const iconScale = useRef(new Animated.Value(0.6)).current;
 
-    // 비활성 슬라이드는 자동 일시정지
     useEffect(() => {
       setPaused(!isActive);
     }, [isActive]);
@@ -102,7 +102,7 @@ const VideoSlide = React.memo(
     return (
       <View style={[slide.container, { width: SCREEN_W, height: SCREEN_H }]}>
 
-        {/* ── 비디오 ── */}
+        {/* 비디오 */}
         <TouchableWithoutFeedback onPress={handleTap}>
           <View style={StyleSheet.absoluteFill}>
             <Video
@@ -138,63 +138,66 @@ const VideoSlide = React.memo(
           ]}
         >
           <View style={slide.centerIconBg}>
-            <Text style={slide.centerIconText}>{paused ? '▶' : '⏸'}</Text>
+            <MaterialIcons
+              name={paused ? 'play-arrow' : 'pause'}
+              size={40}
+              color="#fff"
+            />
           </View>
         </Animated.View>
 
         {/* 하단 그라데이션 */}
         <View style={slide.gradientBottom} pointerEvents="none" />
 
-        {/* ── 상단 바 ── */}
+        {/* 상단 바 */}
         <View style={[slide.topBar, { paddingTop: topPad }]}>
-          {/* 뒤로가기 */}
           <TouchableOpacity
             onPress={onBack}
             style={slide.topIconBtn}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Text style={slide.backArrow}>‹</Text>
+            <MaterialIcons name="arrow-back-ios" size={20} color="#fff" />
           </TouchableOpacity>
 
-          {/* 타이틀 */}
           <Text style={slide.topTitle}>toss shorts</Text>
 
-          {/* 음소거 + 공유 */}
           <View style={slide.topRight}>
-            <TouchableOpacity
-              onPress={onToggleMute}
-              style={slide.topIconBtn}
-            >
-              <Text style={slide.topIconText}>{isMuted ? '🔇' : '🔊'}</Text>
+            <TouchableOpacity onPress={onToggleMute} style={slide.topIconBtn}>
+              <MaterialIcons
+                name={isMuted ? 'volume-off' : 'volume-up'}
+                size={22}
+                color="#fff"
+              />
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => onShare(item)}
-              style={slide.topIconBtn}
-            >
-              <Text style={slide.topIconText}>↗</Text>
+            <TouchableOpacity onPress={() => onShare(item)} style={slide.topIconBtn}>
+              <MaterialIcons name="ios-share" size={22} color="#fff" />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* ── 우측 사이드 액션 ── */}
+        {/* 우측 사이드 액션 */}
         <View style={[slide.sideActions, { bottom: botPad }]}>
           <TouchableOpacity onPress={handleLike} style={slide.sideBtn}>
-            <Text style={[slide.sideBtnIcon, liked && slide.liked]}>♥</Text>
+            <Ionicons
+              name={liked ? 'heart' : 'heart-outline'}
+              size={32}
+              color={liked ? '#FF3B30' : '#fff'}
+            />
             <Text style={slide.sideBtnLabel}>{formatCount(likeCount)}</Text>
           </TouchableOpacity>
 
           <View style={slide.sideBtn}>
-            <Text style={slide.sideBtnIcon}>👁</Text>
+            <Ionicons name="eye-outline" size={32} color="#fff" />
             <Text style={slide.sideBtnLabel}>{formatCount(item.views)}</Text>
           </View>
 
           <View style={slide.sideBtn}>
-            <Text style={slide.sideBtnIcon}>💬</Text>
+            <Ionicons name="chatbubble-outline" size={30} color="#fff" />
             <Text style={slide.sideBtnLabel}>댓글</Text>
           </View>
         </View>
 
-        {/* ── 하단 메타 ── */}
+        {/* 하단 메타 */}
         <View style={[slide.meta, { paddingBottom: botPad }]}>
           <Text style={slide.metaAuthor}>{item.author}</Text>
           <Text style={slide.metaTitle}>{item.title}</Text>
@@ -205,7 +208,6 @@ const VideoSlide = React.memo(
   },
 );
 
-// ── 메인 플레이어 ─────────────────────────────────────────────────────────────
 export default function PlayerScreen({ navigation, route }: Props) {
   const { videos, startIndex } = route.params;
 
@@ -213,7 +215,6 @@ export default function PlayerScreen({ navigation, route }: Props) {
   const [isMuted, setIsMuted] = useState(false);
   const listRef = useRef<any>(null);
 
-  // 진입 시 탭한 영상 위치로 스크롤
   useEffect(() => {
     if (startIndex > 0) {
       const t = setTimeout(() => {
@@ -293,7 +294,6 @@ export default function PlayerScreen({ navigation, route }: Props) {
   );
 }
 
-// ── 스타일 ────────────────────────────────────────────────────────────────────
 const slide = StyleSheet.create({
   container: {
     backgroundColor: '#000',
@@ -318,17 +318,12 @@ const slide = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  centerIconText: {
-    fontSize: 30,
-    color: '#fff',
-  },
   gradientBottom: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     height: SCREEN_H * 0.42,
-    // 실제 적용 시 react-native-linear-gradient 사용 권장
     backgroundColor: 'rgba(0,0,0,0.01)',
   },
   topBar: {
@@ -366,17 +361,6 @@ const slide = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  backArrow: {
-    color: '#fff',
-    fontSize: 26,
-    lineHeight: 30,
-    marginTop: -2,
-  },
-  topIconText: {
-    color: '#fff',
-    fontSize: 17,
-    lineHeight: 22,
-  },
   sideActions: {
     position: 'absolute',
     right: 12,
@@ -386,14 +370,7 @@ const slide = StyleSheet.create({
   },
   sideBtn: {
     alignItems: 'center',
-    gap: 3,
-  },
-  sideBtnIcon: {
-    fontSize: 28,
-    color: '#fff',
-  },
-  liked: {
-    color: '#FF3B30',
+    gap: 4,
   },
   sideBtnLabel: {
     color: '#fff',
